@@ -1,0 +1,5 @@
+{
+  "name": "ZustAiEditor",
+  "description": "A clean, AI-powered rich text editor. Features smart drafting, rewriting, and formatting assistance powered by Google Gemini.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZustAiEditor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              serif: ['Merriweather', 'serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              app: 'var(--bg-app)',
+              panel: 'var(--bg-panel)',
+              paper: 'var(--bg-paper)',
+              primary: 'var(--text-primary)',
+              secondary: 'var(--text-secondary)',
+              border: 'var(--border-base)',
+              brand: 'var(--brand)',
+              'brand-fg': 'var(--brand-fg)',
+              'hover-item': 'var(--hover-item)',
+              'code-bg': 'var(--code-bg)',
+              'code-fg': 'var(--code-fg)',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Theme Definitions */
+      :root {
+        /* Light Theme (Default) */
+        --bg-app: #f1f5f9;
+        --bg-panel: #ffffff;
+        --bg-paper: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --border-base: #e2e8f0;
+        --brand: #2563eb;
+        --brand-fg: #ffffff;
+        --hover-item: #f8fafc;
+        --code-bg: #1e293b;
+        --code-fg: #f8fafc;
+      }
+
+      [data-theme="dark"] {
+        --bg-app: #020617;
+        --bg-panel: #0f172a;
+        --bg-paper: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border-base: #334155;
+        --brand: #3b82f6;
+        --brand-fg: #ffffff;
+        --hover-item: #1e293b;
+        --code-bg: #020617;
+        --code-fg: #e2e8f0;
+      }
+
+      [data-theme="warm"] {
+        --bg-app: #f5f5f4;
+        --bg-panel: #fafaf9;
+        --bg-paper: #fdfbf7;
+        --text-primary: #44403c;
+        --text-secondary: #78716c;
+        --border-base: #e7e5e4;
+        --brand: #d97706;
+        --brand-fg: #ffffff;
+        --hover-item: #f5f5f4;
+        --code-bg: #292524;
+        --code-fg: #f5f5f4;
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: var(--border-base); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+      /* Rich Text Editor Styles */
+      .editor-content { outline: none; color: var(--text-primary); }
+      .editor-content p { margin-bottom: 1em; line-height: 1.8; word-wrap: break-word; }
+      
+      .editor-content h1 { font-size: 2.25em; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; line-height: 1.2; color: var(--text-primary); }
+      .editor-content h2 { font-size: 1.75em; font-weight: 600; margin-top: 1.25em; margin-bottom: 0.5em; line-height: 1.3; color: var(--text-primary); opacity: 0.9; }
+      .editor-content h3 { font-size: 1.4em; font-weight: 600; margin-top: 1.1em; margin-bottom: 0.5em; line-height: 1.3; color: var(--text-secondary); }
+      
+      .editor-content ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+      .editor-content ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
+      .editor-content li { margin-bottom: 0.25em; padding-left: 0.25em; }
+      
+      .editor-content blockquote { border-left: 4px solid var(--border-base); padding-left: 1em; color: var(--text-secondary); font-style: italic; margin-bottom: 1em; background: var(--hover-item); padding: 1rem; border-radius: 0 4px 4px 0; }
+      
+      .editor-content b, .editor-content strong { font-weight: 700; color: var(--text-primary); }
+      .editor-content i, .editor-content em { font-style: italic; }
+      .editor-content u { text-decoration: underline; text-decoration-color: var(--text-secondary); text-underline-offset: 3px; }
+      .editor-content s, .editor-content strike { text-decoration: line-through; color: var(--text-secondary); }
+      
+      .editor-content a { color: var(--brand); text-decoration: underline; cursor: pointer; font-weight: 500; }
+      .editor-content a:hover { opacity: 0.8; }
+      
+      .editor-content img { max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+      
+      /* Inline Code */
+      .editor-content code { background-color: var(--hover-item); padding: 0.2em 0.4em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.9em; color: var(--brand); }
+      
+      /* Code Blocks (Pre) */
+      .editor-content pre {
+        background-color: var(--code-bg); 
+        color: var(--code-fg);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin-bottom: 1em;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9em;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-all;
+        position: relative;
+      }
+
+      /* Label to show it's a code block in visual editor */
+      .editor-content pre::before {
+        content: 'Code';
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: rgba(255,255,255,0.1);
+        color: var(--code-fg);
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border-bottom-left-radius: 4px;
+        pointer-events: none;
+        font-family: sans-serif;
+        text-transform: uppercase;
+        opacity: 0.8;
+      }
+      
+      /* Fix for inline code inside pre to inherit styles */
+      .editor-content pre code {
+        background-color: transparent;
+        padding: 0;
+        color: inherit;
+        border-radius: 0;
+        white-space: pre-wrap; 
+      }
+
+      /* Placeholder */
+      .editor-content:empty:before {
+        content: attr(data-placeholder);
+        color: var(--text-secondary);
+        opacity: 0.6;
+        pointer-events: none;
+        display: block;
+      }
+
+      /* Alignment classes generally applied by execCommand */
+      .editor-content div[style*="text-align: center"], 
+      .editor-content p[style*="text-align: center"],
+      .editor-content h1[style*="text-align: center"],
+      .editor-content h2[style*="text-align: center"],
+      .editor-content h3[style*="text-align: center"] { text-align: center; }
+
+      .editor-content div[style*="text-align: right"], 
+      .editor-content p[style*="text-align: right"],
+      .editor-content h1[style*="text-align: right"],
+      .editor-content h2[style*="text-align: right"],
+      .editor-content h3[style*="text-align: right"] { text-align: right; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-app text-primary h-screen overflow-hidden transition-colors duration-300">
+    <div id="root" class="h-full"></div>
+  </body>
+</html>
